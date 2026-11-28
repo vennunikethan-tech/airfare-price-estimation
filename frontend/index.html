@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIRFAREQ — Commercial Airfare Price Intelligence & Analytics</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230284c7'><path d='M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z'/></svg>">
+  
+  <!-- Chart.js and jsPDF for Analytics & Export -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-wrapper" onclick="App.switchDashboard('citizen')">
+        <div class="brand-logo-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AIRFAREQ</h1>
+          <div class="brand-tagline">Airfare Intelligence & Price Prediction</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="active-dashboard-pill">
+          <span class="status-dot"></span>
+          <span id="active-dashboard-name">Citizen Portal</span>
+        </div>
+
+        <div class="dashboard-dropdown">
+          <button class="btn-switch-dashboard" id="btn-switch-dashboard">
+            <span>Switch Dashboard</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="dropdown-menu" id="dashboard-menu">
+            <a href="#" class="dropdown-item active" data-dashboard="citizen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Citizen Dashboard
+            </a>
+            <a href="#" class="dropdown-item" data-dashboard="agent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              Travel Agent Dashboard
+            </a>
+            <a href="#" class="dropdown-item" data-dashboard="admin">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              Administrator Dashboard
+            </a>
+            <a href="#" class="dropdown-item" data-dashboard="analyst">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Airline Analyst Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="app-main">
+
+    <!-- ====================================================================
+         1. CITIZEN DASHBOARD (Default Homepage)
+         ==================================================================== -->
+    <section id="view-citizen" class="dashboard-view active">
+      <div class="view-header">
+        <h2>✈ Domestic Airfare Price Intelligence</h2>
+        <p>Instant empirical flight fare estimations powered by Machine Learning trained on 300,000+ commercial flights.</p>
+      </div>
+
+      <!-- Core 4-Input Search Card -->
+      <div class="card">
+        <form id="citizen-search-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Departure Date</label>
+              <input type="date" id="citizen-date" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Source City</label>
+              <select id="citizen-source" class="form-control">
+                <option value="Delhi" selected>Delhi (DEL)</option>
+                <option value="Mumbai">Mumbai (BOM)</option>
+                <option value="Bangalore">Bangalore (BLR)</option>
+                <option value="Kolkata">Kolkata (CCU)</option>
+                <option value="Hyderabad">Hyderabad (HYD)</option>
+                <option value="Chennai">Chennai (MAA)</option>
+              </select>
+            </div>
+
+            <div style="display: flex; justify-content: center; align-items: flex-end;">
+              <button type="button" class="swap-btn" id="btn-citizen-swap" title="Swap Origin and Destination">
+                ⇄
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Destination City</label>
+              <select id="citizen-destination" class="form-control">
+                <option value="Delhi">Delhi (DEL)</option>
+                <option value="Mumbai" selected>Mumbai (BOM)</option>
+                <option value="Bangalore">Bangalore (BLR)</option>
+                <option value="Kolkata">Kolkata (CCU)</option>
+                <option value="Hyderabad">Hyderabad (HYD)</option>
+                <option value="Chennai">Chennai (MAA)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Cabin Class</label>
+              <select id="citizen-class" class="form-control">
+                <option value="Economy" selected>Economy Class</option>
+                <option value="Business">Business Class</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary" id="citizen-search-btn">
+              <span>Estimate Fares</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Search Results Area -->
+      <div id="citizen-results" style="display: none;">
+        <div id="citizen-search-meta" style="margin-bottom: 1rem;"></div>
+        <div id="citizen-cheapest-banner"></div>
+        <div class="results-grid" id="citizen-cards-grid"></div>
+
+        <!-- ML Transparency Disclaimer -->
+        <div class="disclaimer-card">
+          <strong>AIRFAREQ ML Transparency Notice:</strong> Airfare price predictions are calculated via our tuned Scikit-Learn Random Forest Pipeline (R² = 98.56%, MAE = ₹1,172) based on empirical advance booking curves, carrier scheduling, and route metrics. These values serve as financial decision intelligence and price estimations. AIRFAREQ does not conduct commercial seat booking or payment processing.
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         2. TRAVEL AGENT DASHBOARD
+         ==================================================================== -->
+    <section id="view-agent" class="dashboard-view">
+      <div class="view-header">
+        <h2>💼 Travel Agent B2B Fare Comparison Suite</h2>
+        <p>Comprehensive carrier rate parity, duration-to-fare arbitrage analysis, and downloadable PDF client quotations.</p>
+      </div>
+
+      <!-- Agent Search Form -->
+      <div class="card">
+        <form id="agent-search-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Departure Date</label>
+              <input type="date" id="agent-date" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Origin Metro</label>
+              <select id="agent-source" class="form-control">
+                <option value="Delhi">Delhi (DEL)</option>
+                <option value="Mumbai" selected>Mumbai (BOM)</option>
+                <option value="Bangalore">Bangalore (BLR)</option>
+                <option value="Kolkata">Kolkata (CCU)</option>
+                <option value="Hyderabad">Hyderabad (HYD)</option>
+                <option value="Chennai">Chennai (MAA)</option>
+              </select>
+            </div>
+
+            <div style="display: flex; justify-content: center; align-items: flex-end;">
+              <button type="button" class="swap-btn" id="btn-agent-swap" title="Swap Origin and Destination">
+                ⇄
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Destination Metro</label>
+              <select id="agent-destination" class="form-control">
+                <option value="Delhi" selected>Delhi (DEL)</option>
+                <option value="Mumbai">Mumbai (BOM)</option>
+                <option value="Bangalore">Bangalore (BLR)</option>
+                <option value="Kolkata">Kolkata (CCU)</option>
+                <option value="Hyderabad">Hyderabad (HYD)</option>
+                <option value="Chennai">Chennai (MAA)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Travel Class</label>
+              <select id="agent-class" class="form-control">
+                <option value="Economy" selected>Economy Class</option>
+                <option value="Business">Business Class</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary" id="agent-search-btn">
+              <span>Compare Fares</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Agent Results Section -->
+      <div id="agent-results-section" style="display: none;">
+        <!-- Comparative KPI Cards -->
+        <div class="agent-kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Lowest Market Fare</span>
+            <span class="kpi-value" id="agent-kpi-lowest">₹0</span>
+            <span class="kpi-sub" id="agent-kpi-lowest-sub">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Highest Market Fare</span>
+            <span class="kpi-value" id="agent-kpi-highest">₹0</span>
+            <span class="kpi-sub" id="agent-kpi-highest-sub">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Client Savings Spread</span>
+            <span class="kpi-value" style="color: #34d399;" id="agent-kpi-savings">₹0</span>
+            <span class="kpi-sub" id="agent-kpi-savings-sub">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Fastest Non-stop</span>
+            <span class="kpi-value" id="agent-kpi-fastest">0h 0m</span>
+            <span class="kpi-sub" id="agent-kpi-fastest-sub">—</span>
+          </div>
+        </div>
+
+        <!-- Comparative Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Carrier Fare Spread Comparison</div>
+              <div class="card-subtitle">Visual representation of base fares across operating airlines on this route</div>
+            </div>
+            <button class="btn-primary" id="btn-download-pdf">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download Client PDF Quote</span>
+            </button>
+          </div>
+          <div style="height: 280px; position: relative;">
+            <canvas id="agent-fare-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Detailed Side-by-Side Comparison Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Detailed Flight Parity & Schedule Breakdown</div>
+            <div class="card-subtitle">Complete list of representative flights sorted by price</div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Operating Airline</th>
+                  <th>Flight ID</th>
+                  <th>Stops</th>
+                  <th>Flight Duration</th>
+                  <th>Schedule Window</th>
+                  <th>Predicted Base Fare</th>
+                  <th>Arbitrage vs Lowest</th>
+                </tr>
+              </thead>
+              <tbody id="agent-comparison-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session Search History -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">PostgreSQL Prediction Search History</div>
+          <div class="card-subtitle">Stored client queries and flight comparisons retrieved from airfareq_db</div>
+        </div>
+        <div id="agent-history-list"></div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         3. ADMINISTRATOR DASHBOARD
+         ==================================================================== -->
+    <section id="view-admin" class="dashboard-view">
+      <div class="view-header">
+        <h2>⚙ Administrator & Machine Learning Operations</h2>
+        <p>Telemetry inspection, 10-feature model inference runner, dataset governance, schema validation, and audit trail.</p>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="admin-nav-tabs">
+        <button class="tab-btn active" data-tab="telemetry">System Telemetry</button>
+        <button class="tab-btn" data-tab="model-test">Live Model Testing (10 Features)</button>
+        <button class="tab-btn" data-tab="dataset">Dataset Explorer & Preview</button>
+        <button class="tab-btn" data-tab="csv-validator">CSV Schema Validator</button>
+        <button class="tab-btn" data-tab="recommendations">Data Governance & Advice</button>
+        <button class="tab-btn" data-tab="config">Runtime Settings</button>
+        <button class="tab-btn" data-tab="logs">Activity & Audit Logs</button>
+      </div>
+
+      <!-- Tab 1: System Telemetry -->
+      <div class="admin-tab-pane active" id="admin-tab-telemetry">
+        <div class="agent-kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">FastAPI Microservice Status</span>
+            <span class="kpi-value" style="color: #34d399;" id="admin-api-status">ONLINE</span>
+            <span class="kpi-sub">Port 8000 (Workers: 1)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active Model Pipeline</span>
+            <span class="kpi-value" style="font-size: 1.25rem;" id="admin-model-name">RandomForestRegressor</span>
+            <span class="kpi-sub">30 Estimators • n_jobs=1</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Model Accuracy (Test R²)</span>
+            <span class="kpi-value" style="color: var(--brand-sky);" id="admin-metric-r2">98.56%</span>
+            <span class="kpi-sub">Tuned Cross-Validated</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Mean Absolute Error (MAE)</span>
+            <span class="kpi-value" id="admin-metric-mae">₹1,172</span>
+            <span class="kpi-sub">Test RMSE: <span id="admin-metric-rmse">₹2,728</span></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Inferences Served</span>
+            <span class="kpi-value" id="admin-total-predictions">0</span>
+            <span class="kpi-sub">Avg Latency: <span id="admin-avg-latency">0 ms</span></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Database Flight Records</span>
+            <span class="kpi-value" id="admin-db-records">300,153</span>
+            <span class="kpi-sub">Indexed SQLite (airfareq.db)</span>
+          </div>
+        </div>
+
+        <!-- PostgreSQL Live Telemetry -->
+        <div class="agent-kpi-grid" style="margin-top: 1rem;">
+          <div class="kpi-card">
+            <span class="kpi-label">PostgreSQL Database</span>
+            <span class="kpi-value" style="color: #34d399;" id="admin-pg-status">CONNECTED</span>
+            <span class="kpi-sub" id="admin-pg-db-name">airfareq_db (localhost:5432)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Stored Prediction Searches</span>
+            <span class="kpi-value" style="color: var(--brand-sky);" id="admin-pg-searches">0</span>
+            <span class="kpi-sub">Table: prediction_searches</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Stored Prediction Results</span>
+            <span class="kpi-value" style="color: #a78bfa;" id="admin-pg-results">0</span>
+            <span class="kpi-sub">Table: prediction_results</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Database Round-Trip Latency</span>
+            <span class="kpi-value" id="admin-pg-latency">0 ms</span>
+            <span class="kpi-sub">SQLAlchemy + Psycopg 3</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Production RAM Guard & Architecture Specification</div>
+          </div>
+          <div style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;">
+            <p>• <strong>Deployment Target:</strong> Engineered for Render Free Tier (512 MiB RAM boundary).</p>
+            <p>• <strong>Model Artifact:</strong> Tuned 30-tree slice extracted from full pipeline; compressed to 26.8 MB on disk with ~156 MB resident set size.</p>
+            <p>• <strong>Concurrency Control:</strong> Process pinned to <code>n_jobs=1</code> with explicit post-deserialization garbage collection to eliminate threadpool spikes.</p>
+            <p>• <strong>Analytical Offloading:</strong> The full 300,153 row dataset is accessed via B-tree indexed disk-backed SQLite rather than memory-resident Pandas.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Live Model Test (10 Features) -->
+      <div class="admin-tab-pane" id="admin-tab-model-test">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Direct 10-Feature Inference Testing Harness</div>
+            <div class="card-subtitle">Pass custom feature vectors directly into the active ML Pipeline</div>
+          </div>
+
+          <form id="admin-model-test-form">
+            <div class="form-grid" style="margin-bottom: 1.25rem;">
+              <div class="form-group">
+                <label class="form-label">Airline</label>
+                <select id="test-airline" class="form-control">
+                  <option value="SpiceJet">SpiceJet</option>
+                  <option value="AirAsia">AirAsia</option>
+                  <option value="Vistara" selected>Vistara</option>
+                  <option value="GO_FIRST">GO FIRST</option>
+                  <option value="Indigo">IndiGo</option>
+                  <option value="Air_India">Air India</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Source City</label>
+                <select id="test-source" class="form-control">
+                  <option value="Delhi" selected>Delhi</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Bangalore">Bangalore</option>
+                  <option value="Kolkata">Kolkata</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Chennai">Chennai</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Destination City</label>
+                <select id="test-destination" class="form-control">
+                  <option value="Delhi">Delhi</option>
+                  <option value="Mumbai" selected>Mumbai</option>
+                  <option value="Bangalore">Bangalore</option>
+                  <option value="Kolkata">Kolkata</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Chennai">Chennai</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Departure Window</label>
+                <select id="test-dep-time" class="form-control">
+                  <option value="Early_Morning">Early Morning</option>
+                  <option value="Morning" selected>Morning</option>
+                  <option value="Afternoon">Afternoon</option>
+                  <option value="Evening">Evening</option>
+                  <option value="Night">Night</option>
+                  <option value="Late_Night">Late Night</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Arrival Window</label>
+                <select id="test-arr-time" class="form-control">
+                  <option value="Early_Morning">Early Morning</option>
+                  <option value="Morning">Morning</option>
+                  <option value="Afternoon" selected>Afternoon</option>
+                  <option value="Evening">Evening</option>
+                  <option value="Night">Night</option>
+                  <option value="Late_Night">Late Night</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Intermediate Stops</label>
+                <select id="test-stops" class="form-control">
+                  <option value="zero" selected>zero (Non-stop)</option>
+                  <option value="one">one</option>
+                  <option value="two_or_more">two or more</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Cabin Class</label>
+                <select id="test-class" class="form-control">
+                  <option value="Economy" selected>Economy</option>
+                  <option value="Business">Business</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Duration (Hours)</label>
+                <input type="number" step="0.05" id="test-duration" class="form-control" value="2.17" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Days Left (1-49)</label>
+                <input type="number" id="test-days-left" class="form-control" value="14" min="1" max="49" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Route Distance (km)</label>
+                <input type="number" step="0.1" id="test-distance" class="form-control" value="1137.1" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="btn-run-model-test">
+              <span>Run Single Inference →</span>
+            </button>
+          </form>
+
+          <div id="admin-test-result" style="margin-top: 1.25rem; display: none;"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Dataset Explorer -->
+      <div class="admin-tab-pane" id="admin-tab-dataset">
+        <div class="agent-kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Dataset Records</span>
+            <span class="kpi-value" id="dataset-total-rows">300,153</span>
+            <span class="kpi-sub">Cleaned_Airfare_Dataset_With_Dates.csv</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Schema Columns</span>
+            <span class="kpi-value" id="dataset-total-cols">16</span>
+            <span class="kpi-sub">10 ML Features + 6 Operational</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Missing Values</span>
+            <span class="kpi-value" style="color: #34d399;" id="dataset-missing-count">0</span>
+            <span class="kpi-sub">100% Data Completeness</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Duplicate Rows</span>
+            <span class="kpi-value" style="color: #34d399;" id="dataset-duplicate-count">0</span>
+            <span class="kpi-sub">Clean & Deduplicated</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Dataset Live Preview (First 20 Records)</div>
+            <div class="card-subtitle">Real-time sampling from active dataset storage</div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="admin-preview-table"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: CSV Schema Validator -->
+      <div class="admin-tab-pane" id="admin-tab-csv-validator">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">CSV Schema & Integrity Validator</div>
+            <div class="card-subtitle">Test active or uploaded datasets against the 16-column production schema</div>
+          </div>
+
+          <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap;">
+            <button class="btn-primary" id="btn-validate-active">
+              Validate Active Dataset Schema
+            </button>
+            <span style="color: var(--text-muted);">OR</span>
+            <label class="btn-secondary" style="cursor: pointer;">
+              <span>Upload External CSV to Validate</span>
+              <input type="file" id="csv-upload-input" accept=".csv" style="display: none;">
+            </label>
+          </div>
+
+          <div id="csv-validation-report" style="display: none;"></div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Data Recommendations -->
+      <div class="admin-tab-pane" id="admin-tab-recommendations">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Production Data Governance & Architectural Recommendations</div>
+            <div class="card-subtitle">Critical considerations regarding dataset design, features, and model validity</div>
+          </div>
+          <div id="admin-recommendations-list"></div>
+        </div>
+      </div>
+
+      <!-- Tab 6: Runtime Configuration -->
+      <div class="admin-tab-pane" id="admin-tab-config">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">System Runtime Parameters</div>
+            <div class="card-subtitle">Manage backend thresholds stored in SQLite system_config</div>
+          </div>
+
+          <form id="admin-config-form">
+            <div class="form-grid" style="margin-bottom: 1.25rem;">
+              <div class="form-group">
+                <label class="form-label">Max Search Results</label>
+                <input type="number" id="cfg-max-results" class="form-control" value="12">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Default Sort Order</label>
+                <select id="cfg-sort-order" class="form-control">
+                  <option value="price_asc">Price Ascending (Lowest First)</option>
+                  <option value="duration_asc">Duration Ascending (Fastest First)</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="justify-content: center;">
+                <label class="form-label">Request Logging</label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; color: #fff; font-size: 0.9rem; cursor: pointer;">
+                  <input type="checkbox" id="cfg-logging" checked style="width: 18px; height: 18px;">
+                  Enable SQLite Audit Logging
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Save Runtime Configuration</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab 7: Activity Logs -->
+      <div class="admin-tab-pane" id="admin-tab-logs">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">System Activity Logs</div>
+            <div class="card-subtitle">Audit trail of administrative actions and validations</div>
+          </div>
+          <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Action Type</th>
+                  <th>Details</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-activity-logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">PostgreSQL Prediction Searches & Results Audit Log</div>
+            <div class="card-subtitle">Empirical user queries stored in prediction_searches & prediction_results</div>
+          </div>
+          <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Search ID</th>
+                  <th>Timestamp</th>
+                  <th>Route</th>
+                  <th>Class (Date)</th>
+                  <th>Lowest Fare</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-prediction-logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         4. AIRLINE ANALYST DASHBOARD
+         ==================================================================== -->
+    <section id="view-analyst" class="dashboard-view">
+      <div class="view-header">
+        <h2>📊 Airline Market Intelligence & Exploratory Analytics</h2>
+        <p>Interactive commercial analytics computed dynamically from 300,153 empirical flight observations.</p>
+      </div>
+
+      <!-- Interactive Filter Bar -->
+      <form id="analyst-filter-form" class="filter-bar">
+        <div class="form-group" style="min-width: 150px;">
+          <label class="form-label">Source City</label>
+          <select id="analyst-source" class="form-control">
+            <option value="all">All Metro Sources</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Kolkata">Kolkata</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Chennai">Chennai</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="min-width: 150px;">
+          <label class="form-label">Destination City</label>
+          <select id="analyst-dest" class="form-control">
+            <option value="all">All Metro Dests</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Kolkata">Kolkata</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Chennai">Chennai</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="min-width: 140px;">
+          <label class="form-label">Carrier</label>
+          <select id="analyst-airline" class="form-control">
+            <option value="all">All Airlines</option>
+            <option value="AirAsia">AirAsia</option>
+            <option value="Air_India">Air India</option>
+            <option value="GO_FIRST">GO FIRST</option>
+            <option value="Indigo">IndiGo</option>
+            <option value="SpiceJet">SpiceJet</option>
+            <option value="Vistara">Vistara</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="min-width: 130px;">
+          <label class="form-label">Travel Class</label>
+          <select id="analyst-class" class="form-control">
+            <option value="all">All Classes</option>
+            <option value="Economy">Economy</option>
+            <option value="Business">Business</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="min-width: 130px;">
+          <label class="form-label">Stops</label>
+          <select id="analyst-stops" class="form-control">
+            <option value="all">All Stops</option>
+            <option value="zero">Non-stop (zero)</option>
+            <option value="one">1 Stop</option>
+            <option value="two_or_more">2+ Stops</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+          <button type="submit" class="btn-primary" id="btn-apply-analyst-filters" style="height: 40px;">
+            Apply Filters
+          </button>
+          <button type="button" class="btn-secondary" id="btn-reset-analyst-filters" style="height: 40px;">
+            Reset
+          </button>
+        </div>
+      </form>
+
+      <!-- KPI Summary Cards -->
+      <div class="agent-kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Filtered Flight Volume</span>
+          <span class="kpi-value" id="kpi-total-records">300,153</span>
+          <span class="kpi-sub">Records in selection</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Average Market Fare</span>
+          <span class="kpi-value" style="color: var(--brand-sky);" id="kpi-avg-fare">₹20,890</span>
+          <span class="kpi-sub">Mean ticket price</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Minimum Observed Fare</span>
+          <span class="kpi-value" style="color: #34d399;" id="kpi-min-fare">₹1,105</span>
+          <span class="kpi-sub">Floor ticket price</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Maximum Observed Fare</span>
+          <span class="kpi-value" style="color: #f87171;" id="kpi-max-fare">₹123,071</span>
+          <span class="kpi-sub">Ceiling ticket price</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Average Journey Duration</span>
+          <span class="kpi-value" id="kpi-avg-duration">12.2 hrs</span>
+          <span class="kpi-sub">Mean transit time</span>
+        </div>
+      </div>
+
+      <!-- 6 Interactive Chart Cards -->
+      <div class="charts-grid">
+        <!-- 1. Airline Fare Comparison -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Carrier Fare Distribution</div>
+              <div class="card-subtitle">Mean vs minimum observed fare per operating airline</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-airline-fares"></canvas>
+          </div>
+        </div>
+
+        <!-- 2. Route Fare Comparison -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Top Route Pricing Trajectory</div>
+              <div class="card-subtitle">Highest average fare routes across metro sectors</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-route-fares"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. Cabin Class Comparison -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Cabin Class Volume & Price Ratio</div>
+              <div class="card-subtitle">Economy vs Business seat distribution and average fare</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-class-fares"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. Stops Impact -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Intermediate Stops Fare Sensitivity</div>
+              <div class="card-subtitle">Direct non-stop vs multi-segment pricing premium</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-stops-fares"></canvas>
+          </div>
+        </div>
+
+        <!-- 5. Duration Intervals -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Journey Duration vs Airfare</div>
+              <div class="card-subtitle">Binned transit hour buckets vs mean airfare</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-duration-fares"></canvas>
+          </div>
+        </div>
+
+        <!-- 6. Departure Window -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Departure Time Slot Pricing Curve</div>
+              <div class="card-subtitle">Diurnal flight pricing patterns across scheduling intervals</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-departure-fares"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Dialog for Flight Details -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h3 id="modal-title" style="font-size: 1.25rem; font-weight: 700; color: #fff;"></h3>
+        <button id="modal-close-btn" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- App Scripts -->
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/citizen.js"></script>
+  <script src="/static/js/agent.js"></script>
+  <script src="/static/js/admin.js"></script>
+  <script src="/static/js/analyst.js"></script>
+</body>
+</html>
