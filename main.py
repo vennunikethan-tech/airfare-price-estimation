@@ -546,6 +546,22 @@ def citizen_predict(req: CitizenSearchRequest, db: Session = Depends(get_db)):
             detail=f"City not supported. Supported metro airports: {', '.join(SUPPORTED_CITIES)}"
         )
 
+    # Validate departure date format and ensure it is not in the past
+    try:
+        dep_date_parsed = datetime.strptime(req.departure_date.strip(), "%Y-%m-%d").date()
+    except (ValueError, AttributeError):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid departure date format. Please supply YYYY-MM-DD."
+        )
+
+    today = date.today()
+    if dep_date_parsed < today:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Departure date ({dep_date_parsed}) cannot be in the past. Earliest selectable departure date is today ({today})."
+        )
+
     if model_pipeline is None:
         raise HTTPException(status_code=503, detail="Trained machine learning model is not ready.")
 

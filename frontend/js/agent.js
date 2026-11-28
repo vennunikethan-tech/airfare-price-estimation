@@ -1,12 +1,29 @@
 /**
- * AIRFAREQ — Travel Agent Dashboard Controller
- * Includes Comparative Intelligence, Chart.js Visualizations & PDF Quotation Generator
+ * ============================================================================
+ * AIRFAREQ — Travel Agent Dashboard Controller (agent.js)
+ * ============================================================================
+ *
+ * Hello student developer! This file powers the B2B Travel Agent Suite:
+ *   1. Compares multiple airlines operating on a route simultaneously.
+ *   2. Computes key commercial metrics:
+ *      - Lowest Market Fare
+ *      - Average Market Fare (Mean ticket price across all operating carriers)
+ *      - Highest Market Fare
+ *      - Client Savings Spread (Arbitrage variance)
+ *      - Fastest Non-stop travel time
+ *   3. Visualizes rate spreads using an interactive Chart.js bar chart.
+ *   4. Generates a client-facing quotation PDF document using jsPDF + AutoTable.
+ *   5. Retrieves and re-runs past search queries stored in PostgreSQL (airfareq_db).
+ * ============================================================================
  */
 
 const AgentDashboard = {
   chartInstance: null,
   currentSearchData: null,
 
+  /**
+   * Initializes event listeners when the page loads.
+   */
   init() {
     const form = document.getElementById('agent-search-form');
     if (form) {
@@ -21,6 +38,9 @@ const AgentDashboard = {
     this.loadHistory();
   },
 
+  /**
+   * Loads recent prediction searches from PostgreSQL via FastAPI `/api/agent/history`.
+   */
   async loadHistory() {
     try {
       const resp = await fetch('/api/agent/history');
@@ -32,12 +52,15 @@ const AgentDashboard = {
     }
   },
 
+  /**
+   * Renders the PostgreSQL search history list.
+   */
   renderHistory(history) {
     const container = document.getElementById('agent-history-list');
     if (!container) return;
 
     if (!history.length) {
-      container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.85rem;">No recent prediction searches stored in PostgreSQL database.</div>`;
+      container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.85rem; padding: 0.5rem 0;">No recent prediction searches stored in PostgreSQL database.</div>`;
       return;
     }
 
@@ -47,8 +70,8 @@ const AgentDashboard = {
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.85rem;">
           <div>
             <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <span class="badge" style="background: rgba(14, 165, 233, 0.15); color: var(--brand-sky);">#${searchId}</span>
-              <strong>${item.source_city} → ${item.destination_city}</strong>
+              <span class="badge" style="background: rgba(0, 102, 255, 0.15); color: var(--brand-sky);">#${searchId}</span>
+              <strong style="color: #ffffff;">${item.source_city} → ${item.destination_city}</strong>
               <span style="color: var(--text-muted);">(${item.class_type || item.travel_class}, ${item.departure_date || 'N/A'})</span>
             </div>
             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
@@ -56,12 +79,12 @@ const AgentDashboard = {
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span style="color: #34d399; font-weight: 700;">${App.formatINR(item.predicted_fare || item.cheapest_fare)}</span>
-            <button class="btn-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" 
+            <span style="color: #34d399; font-weight: 700; font-variant-numeric: tabular-nums;">${App.formatINR(item.predicted_fare || item.cheapest_fare)}</span>
+            <button class="btn-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem; height: auto;" 
                     onclick="AgentDashboard.viewHistoryDetail(${searchId})">
               View Results
             </button>
-            <button class="btn-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" 
+            <button class="btn-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem; height: auto;" 
                     onclick="AgentDashboard.populateAndSearch('${item.source_city}', '${item.destination_city}', '${item.class_type || item.travel_class}', '${item.departure_date}')">
               Re-run
             </button>
@@ -71,6 +94,9 @@ const AgentDashboard = {
     }).join('');
   },
 
+  /**
+   * Retrieves full details for a past search from PostgreSQL: `GET /history/{search_id}`.
+   */
   async viewHistoryDetail(searchId) {
     try {
       const resp = await fetch(`/history/${searchId}`);
@@ -80,7 +106,7 @@ const AgentDashboard = {
       const data = await resp.json();
       const search = data.search;
       const html = `
-        <div style="margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.9rem;">
+        <div style="margin-bottom: 1rem; color: var(--text-body); font-size: 0.9rem;">
           <p><strong>Route:</strong> ${search.source_city} → ${search.destination_city} (${search.travel_class} Class)</p>
           <p><strong>Departure Date:</strong> ${search.departure_date} • <strong>Query Timestamp:</strong> ${search.created_at}</p>
           <p style="color: var(--brand-sky); margin-top: 0.35rem;"><strong>PostgreSQL Record ID:</strong> #${search.id} (Saved with ${search.results.length} airline predictions)</p>
@@ -105,7 +131,7 @@ const AgentDashboard = {
                   <td>${r.arrival_time ? r.arrival_time.replace('_', ' ') : 'N/A'}</td>
                   <td><span class="badge ${r.stops === 'zero' ? 'badge-zero-stop' : 'badge-stop'}">${r.stops}</span></td>
                   <td>${r.duration_formatted}</td>
-                  <td><strong style="color: var(--brand-sky);">${App.formatINR(r.predicted_fare)}</strong></td>
+                  <td><strong style="color: var(--brand-sky); font-variant-numeric: tabular-nums;">${App.formatINR(r.predicted_fare)}</strong></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -118,16 +144,26 @@ const AgentDashboard = {
     }
   },
 
+  /**
+   * Helper to re-populate form and trigger search for a historical query.
+   */
   populateAndSearch(src, dest, cls, depDate) {
     document.getElementById('agent-source').value = src;
     document.getElementById('agent-destination').value = dest;
     document.getElementById('agent-class').value = cls;
     if (depDate) {
-      document.getElementById('agent-date').value = depDate;
+      if (window.agentCalendar) {
+        window.agentCalendar.setDate(depDate);
+      } else {
+        document.getElementById('agent-date').value = depDate;
+      }
     }
     document.getElementById('agent-search-form').dispatchEvent(new Event('submit'));
   },
 
+  /**
+   * Handles Agent search form submission and calls the prediction endpoint.
+   */
   async handleSearch(e) {
     e.preventDefault();
     const source = document.getElementById('agent-source').value;
@@ -137,6 +173,17 @@ const AgentDashboard = {
 
     if (source === dest) {
       App.showToast("Origin and destination cities cannot be identical.", "error");
+      return;
+    }
+
+    if (!depDate) {
+      App.showToast("Please select a departure date.", "error");
+      return;
+    }
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (depDate < todayStr) {
+      App.showToast("Departure date cannot be in the past.", "error");
       return;
     }
 
@@ -165,8 +212,8 @@ const AgentDashboard = {
       const data = await resp.json();
       this.currentSearchData = data;
       this.renderAgentResults(data);
-      this.loadHistory();
-      App.showToast("Client comparison report prepared!", "success");
+      this.loadHistory(); // Refresh history list after saving new transaction to PostgreSQL
+      App.showToast("Client comparison report prepared successfully!", "success");
 
     } catch (err) {
       console.error("Agent search error:", err);
@@ -177,6 +224,9 @@ const AgentDashboard = {
     }
   },
 
+  /**
+   * Renders KPIs, comparison table, and interactive Chart.js chart.
+   */
   renderAgentResults(data) {
     const section = document.getElementById('agent-results-section');
     if (!section) return;
@@ -186,6 +236,9 @@ const AgentDashboard = {
     const minFare = Math.min(...fares);
     const maxFare = Math.max(...fares);
     const spread = maxFare - minFare;
+    
+    // Calculate Average Market Fare across all operating carriers
+    const avgFare = Math.round(fares.reduce((acc, curr) => acc + curr, 0) / fares.length);
 
     const cheapestAirline = data.airlines.find(a => a.min_fare === minFare);
     const expensiveAirline = data.airlines.find(a => a.min_fare === maxFare);
@@ -199,9 +252,15 @@ const AgentDashboard = {
       }
     });
 
-    // Update KPIs
+    // 1. Update 5 Comparative KPIs
     document.getElementById('agent-kpi-lowest').textContent = App.formatINR(minFare);
     document.getElementById('agent-kpi-lowest-sub').textContent = cheapestAirline ? cheapestAirline.display_name : '';
+
+    const avgEl = document.getElementById('agent-kpi-average');
+    if (avgEl) {
+      avgEl.textContent = App.formatINR(avgFare);
+      document.getElementById('agent-kpi-average-sub').textContent = `Across ${fares.length} Carriers`;
+    }
 
     document.getElementById('agent-kpi-highest').textContent = App.formatINR(maxFare);
     document.getElementById('agent-kpi-highest-sub').textContent = expensiveAirline ? expensiveAirline.display_name : '';
@@ -212,10 +271,10 @@ const AgentDashboard = {
     document.getElementById('agent-kpi-fastest').textContent = App.formatDuration(fastestDuration);
     document.getElementById('agent-kpi-fastest-sub').textContent = fastestAirline ? fastestAirline.display_name : '';
 
-    // Render Table
+    // 2. Render Flight Parity Table
     const tbody = document.getElementById('agent-comparison-table-body');
     if (tbody) {
-      tbody.innerHTML = data.all_flights.map((f, idx) => {
+      tbody.innerHTML = data.all_flights.map(f => {
         const isMin = (f.predicted_fare === minFare);
         return `
           <tr style="${isMin ? 'background: rgba(16, 185, 129, 0.08);' : ''}">
@@ -224,19 +283,22 @@ const AgentDashboard = {
             <td><span class="badge ${f.stops === 'zero' ? 'badge-zero-stop' : 'badge-stop'}">${f.stops}</span></td>
             <td>${f.duration_formatted}</td>
             <td>${f.departure_time.replace('_', ' ')} → ${f.arrival_time.replace('_', ' ')}</td>
-            <td><strong style="color: ${isMin ? '#34d399' : 'var(--brand-sky)'};">${App.formatINR(f.predicted_fare)}</strong></td>
-            <td>${isMin ? '<span class="badge" style="background:#10b981; color:#fff;">Lowest Fare</span>' : `+ ${App.formatINR(f.predicted_fare - minFare)}`}</td>
+            <td><strong style="color: ${isMin ? '#34d399' : 'var(--brand-sky)'}; font-variant-numeric: tabular-nums;">${App.formatINR(f.predicted_fare)}</strong></td>
+            <td>${isMin ? '<span class="badge badge-zero-stop">Lowest Fare</span>' : `+ ${App.formatINR(f.predicted_fare - minFare)}`}</td>
           </tr>
         `;
       }).join('');
     }
 
-    // Render Chart.js comparison chart
+    // 3. Render Chart.js comparison chart
     this.renderComparisonChart(data.airlines, minFare);
 
     section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   },
 
+  /**
+   * Renders the Chart.js carrier comparison chart.
+   */
   renderComparisonChart(airlines, minFare) {
     const canvas = document.getElementById('agent-fare-chart');
     if (!canvas) return;
@@ -248,7 +310,7 @@ const AgentDashboard = {
 
     const labels = airlines.map(a => a.display_name);
     const dataVals = airlines.map(a => a.min_fare);
-    const bgColors = airlines.map(a => a.min_fare === minFare ? '#10b981' : '#0284c7');
+    const bgColors = airlines.map(a => a.min_fare === minFare ? '#10b981' : '#0066ff');
 
     this.chartInstance = new Chart(ctx, {
       type: 'bar',
@@ -268,14 +330,14 @@ const AgentDashboard = {
           legend: { display: false },
           tooltip: {
             callbacks: {
-              label: (ctx) => ` Base Fare: ₹${ctx.parsed.y.toLocaleString('en-IN')}`
+              label: (ctx) => ` Base Fare: ₹${Number(ctx.parsed.y).toLocaleString('en-IN')}`
             }
           }
         },
         scales: {
           x: {
             grid: { color: 'rgba(255, 255, 255, 0.05)' },
-            ticks: { color: '#94a3b8' }
+            ticks: { color: '#94a3b8', font: { weight: '600' } }
           },
           y: {
             grid: { color: 'rgba(255, 255, 255, 0.05)' },
@@ -289,6 +351,9 @@ const AgentDashboard = {
     });
   },
 
+  /**
+   * Generates a clean client-facing PDF quote using jsPDF + AutoTable.
+   */
   generatePDFReport() {
     if (!this.currentSearchData) {
       App.showToast("Please execute a fare search first.", "warning");
@@ -336,7 +401,7 @@ const AgentDashboard = {
     doc.text(`Route: ${params.source_city} to ${params.destination_city} (${params.route_distance_km} km)`, 20, 62);
     doc.text(`Departure Date: ${params.departure_date} (${params.days_left} Days Advance Purchase)`, 20, 70);
     doc.text(`Cabin Class: ${params.class_type}`, 120, 62);
-    doc.text(`Recommended Carrier: ${data.cheapest_airline.replace('_', ' ')} (₹${data.cheapest_fare.toLocaleString('en-IN')})`, 120, 70);
+    doc.text(`Recommended Carrier: ${data.cheapest_airline ? data.cheapest_airline.replace('_', ' ') : 'N/A'} (₹${Number(data.cheapest_fare).toLocaleString('en-IN')})`, 120, 70);
 
     // Itineraries Table
     const tableRows = data.all_flights.map(f => [
@@ -345,7 +410,7 @@ const AgentDashboard = {
       f.stops,
       f.duration_formatted,
       `${f.departure_time} - ${f.arrival_time}`,
-      `INR ${f.predicted_fare.toLocaleString('en-IN')}`
+      `INR ${Number(f.predicted_fare).toLocaleString('en-IN')}`
     ]);
 
     if (doc.autoTable) {
@@ -354,7 +419,7 @@ const AgentDashboard = {
         head: [['Carrier', 'Flight', 'Stops', 'Duration', 'Schedule Window', 'Estimated Fare']],
         body: tableRows,
         theme: 'striped',
-        headStyles: { fillColor: [2, 132, 199], textColor: [255, 255, 255], fontStyle: 'bold' },
+        headStyles: { fillColor: [0, 102, 255], textColor: [255, 255, 255], fontStyle: 'bold' },
         styles: { fontSize: 8.5, cellPadding: 3.5 },
         columnStyles: {
           5: { fontStyle: 'bold', halign: 'right' }
@@ -369,7 +434,7 @@ const AgentDashboard = {
     doc.setTextColor(100, 116, 139);
     doc.text("AIRFAREQ DISCLAIMER:", 14, finalY);
     const disclaimerLines = doc.splitTextToSize(
-      "Airfare estimations shown are computed via machine learning regression models (Scikit-Learn Random Forest Pipeline, R²=98.56%) trained on empirical historical patterns and advance booking windows. Quotations are intended strictly for budgeting and negotiation intelligence. Live ticketing is subject to real-time seat availability.",
+      "Airfare estimations shown are computed via machine learning regression models (Scikit-Learn Random Forest Pipeline, R²=98.56%) trained on empirical historical patterns and advance booking windows. Quotations are intended strictly for budgeting and negotiation intelligence. Live ticketing is subject to real-time airline seat availability.",
       182
     );
     doc.text(disclaimerLines, 14, finalY + 5);
@@ -381,4 +446,5 @@ const AgentDashboard = {
   }
 };
 
+// Initialize Agent Dashboard when DOM is ready
 document.addEventListener('DOMContentLoaded', () => AgentDashboard.init());

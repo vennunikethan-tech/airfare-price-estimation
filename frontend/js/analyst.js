@@ -1,12 +1,35 @@
 /**
- * AIRFAREQ — Airline Analyst Dashboard Controller
- * Dynamic empirical analytics from Cleaned_Airfare_Dataset_With_Dates.csv
- * 6 Reactive Chart.js Visualizations + Real-time Filtering
+ * ============================================================================
+ * AIRFAREQ — Airline Analyst Dashboard Controller (analyst.js)
+ * ============================================================================
+ *
+ * Hello student developer! This file drives the Market Analytics workspace:
+ *   1. Fetches statistical aggregations from FastAPI: `/api/analytics/overview`.
+ *   2. Backend executes fast SQL queries on indexed SQLite (airfareq.db),
+ *      which contains the full 300,153 records from Cleaned_Airfare_Dataset_With_Dates.csv.
+ *   3. Populates 5 KPI summary cards:
+ *      - Total Filtered Volume
+ *      - Average Market Price
+ *      - Floor (Min) Price
+ *      - Ceiling (Max) Price
+ *      - Average Transit Duration
+ *   4. Visualizes market patterns across 6 interactive Chart.js charts:
+ *      - Carrier Fare Distribution
+ *      - Top Route Pricing Trajectory
+ *      - Cabin Class Volume & Price Ratio
+ *      - Intermediate Stops Fare Sensitivity
+ *      - Flight Duration Intervals vs Airfare
+ *      - Departure Time Window Pricing Curves
+ *   5. Allows interactive multi-parameter filtering by City, Carrier, Cabin, Stops.
+ * ============================================================================
  */
 
 const AnalystDashboard = {
   charts: {},
 
+  /**
+   * Initializes event listeners when the page loads.
+   */
   init() {
     const filterForm = document.getElementById('analyst-filter-form');
     if (filterForm) {
@@ -29,6 +52,9 @@ const AnalystDashboard = {
     }
   },
 
+  /**
+   * Reads filter dropdown values and requests aggregated analytics from the backend.
+   */
   async loadData() {
     const src = document.getElementById('analyst-source')?.value || 'all';
     const dest = document.getElementById('analyst-dest')?.value || 'all';
@@ -58,7 +84,7 @@ const AnalystDashboard = {
       this.renderKPIs(data.kpis);
       this.renderCharts(data);
 
-      App.showToast(`Analytics refreshed (${data.kpis.total_records.toLocaleString()} records analyzed)`, "info");
+      App.showToast(`Analytics refreshed (${Number(data.kpis.total_records).toLocaleString()} records analyzed)`, "info");
     } catch (err) {
       console.error("Analyst load error:", err);
       App.showToast(err.message, "error");
@@ -70,6 +96,9 @@ const AnalystDashboard = {
     }
   },
 
+  /**
+   * Injects numerical values into the 5 top-level KPI cards.
+   */
   renderKPIs(kpis) {
     document.getElementById('kpi-total-records').textContent = Number(kpis.total_records).toLocaleString();
     document.getElementById('kpi-avg-fare').textContent = App.formatINR(kpis.avg_price);
@@ -78,6 +107,9 @@ const AnalystDashboard = {
     document.getElementById('kpi-avg-duration').textContent = `${kpis.avg_duration} hrs`;
   },
 
+  /**
+   * Renders and updates all 6 Chart.js canvas elements.
+   */
   renderCharts(data) {
     this.renderAirlinesChart(data.airline_fares);
     this.renderRoutesChart(data.route_fares);
@@ -87,6 +119,9 @@ const AnalystDashboard = {
     this.renderDepartureChart(data.departure_time_distribution);
   },
 
+  /**
+   * Helper to destroy existing Chart.js instances before re-drawing.
+   */
   destroyChart(id) {
     if (this.charts[id]) {
       this.charts[id].destroy();
@@ -94,7 +129,7 @@ const AnalystDashboard = {
     }
   },
 
-  // 1. Airline Fares Chart
+  // 1. Airline Fare Distribution Chart
   renderAirlinesChart(items) {
     const ctx = document.getElementById('chart-airline-fares')?.getContext('2d');
     if (!ctx) return;
@@ -108,11 +143,11 @@ const AnalystDashboard = {
           {
             label: 'Average Fare (₹)',
             data: items.map(i => i.avg_price),
-            backgroundColor: '#0284c7',
+            backgroundColor: '#0066ff',
             borderRadius: 5
           },
           {
-            label: 'Min Fare (₹)',
+            label: 'Minimum Fare (₹)',
             data: items.map(i => i.min_price),
             backgroundColor: '#10b981',
             borderRadius: 5
@@ -123,22 +158,22 @@ const AnalystDashboard = {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { labels: { color: '#94a3b8' } },
+          legend: { labels: { color: '#94a3b8', font: { weight: '600' } } },
           tooltip: {
             callbacks: {
-              label: (c) => ` ${c.dataset.label}: ₹${c.parsed.y.toLocaleString('en-IN')}`
+              label: (c) => ` ${c.dataset.label}: ₹${Number(c.parsed.y).toLocaleString('en-IN')}`
             }
           }
         },
         scales: {
-          x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { ticks: { color: '#94a3b8', font: { weight: '600' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
           y: { ticks: { color: '#94a3b8', callback: (v) => '₹' + Number(v).toLocaleString('en-IN') }, grid: { color: 'rgba(255,255,255,0.05)' } }
         }
       }
     });
   },
 
-  // 2. Top Routes Chart
+  // 2. Top Routes Chart (Horizontal Bar Chart)
   renderRoutesChart(items) {
     const ctx = document.getElementById('chart-route-fares')?.getContext('2d');
     if (!ctx) return;
@@ -163,19 +198,19 @@ const AnalystDashboard = {
           legend: { display: false },
           tooltip: {
             callbacks: {
-              label: (c) => ` Avg Route Fare: ₹${c.parsed.x.toLocaleString('en-IN')}`
+              label: (c) => ` Avg Route Fare: ₹${Number(c.parsed.x).toLocaleString('en-IN')}`
             }
           }
         },
         scales: {
           x: { ticks: { color: '#94a3b8', callback: (v) => '₹' + Number(v).toLocaleString('en-IN') }, grid: { color: 'rgba(255,255,255,0.05)' } },
-          y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          y: { ticks: { color: '#94a3b8', font: { weight: '600' } }, grid: { color: 'rgba(255,255,255,0.05)' } }
         }
       }
     });
   },
 
-  // 3. Cabin Class Doughnut Chart
+  // 3. Cabin Class Comparison Doughnut Chart
   renderClassChart(items) {
     const ctx = document.getElementById('chart-class-fares')?.getContext('2d');
     if (!ctx) return;
@@ -187,8 +222,8 @@ const AnalystDashboard = {
         labels: items.map(i => `${i.class} (Avg ₹${Math.round(i.avg_price).toLocaleString('en-IN')})`),
         datasets: [{
           data: items.map(i => i.count),
-          backgroundColor: ['#0284c7', '#f59e0b'],
-          borderColor: '#1e293b',
+          backgroundColor: ['#0066ff', '#8b5cf6'],
+          borderColor: '#182238',
           borderWidth: 2
         }]
       },
@@ -196,13 +231,13 @@ const AnalystDashboard = {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { position: 'bottom', labels: { color: '#cbd5e1' } }
+          legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { weight: '600' } } }
         }
       }
     });
   },
 
-  // 4. Stops Impact Chart
+  // 4. Intermediate Stops Fare Impact Chart
   renderStopsChart(items) {
     const ctx = document.getElementById('chart-stops-fares')?.getContext('2d');
     if (!ctx) return;
@@ -224,14 +259,14 @@ const AnalystDashboard = {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { ticks: { color: '#94a3b8', font: { weight: '600' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
           y: { ticks: { color: '#94a3b8', callback: (v) => '₹' + Number(v).toLocaleString('en-IN') }, grid: { color: 'rgba(255,255,255,0.05)' } }
         }
       }
     });
   },
 
-  // 5. Flight Duration Intervals Chart
+  // 5. Flight Duration Intervals vs Airfare Chart
   renderDurationChart(items) {
     const ctx = document.getElementById('chart-duration-fares')?.getContext('2d');
     if (!ctx) return;
@@ -260,7 +295,7 @@ const AnalystDashboard = {
     });
   },
 
-  // 6. Departure Time Slots Chart
+  // 6. Departure Time Window Pricing Curves Chart
   renderDepartureChart(items) {
     const ctx = document.getElementById('chart-departure-fares')?.getContext('2d');
     if (!ctx) return;
@@ -282,7 +317,7 @@ const AnalystDashboard = {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { ticks: { color: '#94a3b8', font: { weight: '600' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
           y: { ticks: { color: '#94a3b8', callback: (v) => '₹' + Number(v).toLocaleString('en-IN') }, grid: { color: 'rgba(255,255,255,0.05)' } }
         }
       }
@@ -290,4 +325,5 @@ const AnalystDashboard = {
   }
 };
 
+// Initialize Analyst Dashboard when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => AnalystDashboard.init());

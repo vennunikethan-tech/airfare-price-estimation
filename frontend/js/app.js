@@ -1,21 +1,40 @@
 /**
- * AIRFAREQ — Core Application Engine & Navigation
+ * ============================================================================
+ * AIRFAREQ — Core Application Engine & Global Controller (app.js)
+ * ============================================================================
+ *
+ * Hello student developer! This file is the central nervous system of the
+ * AIRFAREQ frontend. It handles:
+ *   1. Dashboard tab switching (Citizen, Travel Agent, Analyst, Administrator).
+ *   2. Setting default dates on datepickers (+7 days from today).
+ *   3. Swapping origin and destination airports with a single click.
+ *   4. Currency formatting for Indian Rupees (INR ₹) and flight durations.
+ *   5. Global feedback mechanisms: Toast notifications and Modal dialogs.
+ *
+ * It is structured as a single clean JavaScript object called `App`.
+ * ============================================================================
  */
 
 const App = {
+  // Keeps track of the currently visible dashboard view
   currentDashboard: 'citizen',
+
+  // Supported airport cities and airline names in our ML training dataset
   supportedCities: ['Delhi', 'Mumbai', 'Bangalore', 'Kolkata', 'Hyderabad', 'Chennai'],
   supportedAirlines: ['SpiceJet', 'AirAsia', 'Vistara', 'GO_FIRST', 'Indigo', 'Air_India'],
 
+  /**
+   * Called once when the web page finishes loading in the browser.
+   */
   init() {
     this.setupNavigation();
     this.setupDatePickers();
     this.setupCitySwapButtons();
     
-    // Initialize default dashboard
+    // Set default dashboard to Citizen on initial visit
     this.switchDashboard('citizen');
 
-    // Close dropdowns on outside click
+    // Close the mobile dropdown menu if user clicks outside of it
     document.addEventListener('click', (e) => {
       const dropdown = document.querySelector('.dashboard-dropdown');
       if (dropdown && !dropdown.contains(e.target)) {
@@ -23,21 +42,35 @@ const App = {
       }
     });
 
-    console.log("AIRFAREQ Core Engine Initialized.");
+    console.log("✈ AIRFAREQ Core Application Engine successfully initialized.");
   },
 
+  /**
+   * Sets up event listeners for both desktop 1-click buttons and mobile dropdown.
+   */
   setupNavigation() {
+    // 1. Desktop 1-Click Navigation Tabs
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = btn.getAttribute('data-dashboard');
+        if (target) {
+          this.switchDashboard(target);
+        }
+      });
+    });
+
+    // 2. Mobile Dropdown Toggle Button
     const switchBtn = document.getElementById('btn-switch-dashboard');
     const menu = document.getElementById('dashboard-menu');
-
     if (switchBtn && menu) {
       switchBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
+        e.stopPropagation(); // Prevents outside click from immediately closing it
         menu.classList.toggle('show');
       });
     }
 
-    // Dashboard navigation links
+    // 3. Mobile Dropdown Links
     document.querySelectorAll('.dropdown-item').forEach(item => {
       item.addEventListener('click', (e) => {
         e.preventDefault();
@@ -50,10 +83,14 @@ const App = {
     });
   },
 
+  /**
+   * Switches the active view between the four dashboards without reloading the page!
+   * @param {string} name - 'citizen', 'agent', 'analyst', or 'admin'
+   */
   switchDashboard(name) {
     this.currentDashboard = name;
 
-    // Update active view
+    // Step A: Hide all views, then show the target view
     document.querySelectorAll('.dashboard-view').forEach(view => {
       view.classList.remove('active');
     });
@@ -62,24 +99,29 @@ const App = {
       targetView.classList.add('active');
     }
 
-    // Update dropdown items
+    // Step B: Update active state on Desktop Navigation Tabs
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-dashboard') === name);
+    });
+
+    // Step C: Update active state on Mobile Dropdown Items
     document.querySelectorAll('.dropdown-item').forEach(item => {
       item.classList.toggle('active', item.getAttribute('data-dashboard') === name);
     });
 
-    // Update header badge
+    // Step D: Update the status pill in the top header
     const badgeMap = {
       citizen: 'Citizen Portal',
       agent: 'Travel Agent Suite',
-      admin: 'Administrator Console',
-      analyst: 'Airline Analyst Intelligence'
+      analyst: 'Airline Analyst Intelligence',
+      admin: 'Administrator Console'
     };
     const pill = document.getElementById('active-dashboard-name');
     if (pill) {
       pill.textContent = badgeMap[name] || name;
     }
 
-    // Trigger on-switch handlers
+    // Step E: Automatically refresh data when entering a dashboard
     if (name === 'analyst' && window.AnalystDashboard) {
       window.AnalystDashboard.loadData();
     } else if (name === 'admin' && window.AdminDashboard) {
@@ -88,31 +130,39 @@ const App = {
       window.AgentDashboard.loadHistory();
     }
 
+    // Smoothly scroll back to the top of the newly selected dashboard
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
+  /**
+   * Initializes the dynamic interactive departure date calendars for both Citizen and Agent dashboards.
+   * Uses the client browser's live current date (never hardcoded) and disables past dates.
+   */
   setupDatePickers() {
-    // Default departure date to +7 days
-    const today = new Date();
-    const defaultDate = new Date();
-    defaultDate.setDate(today.getDate() + 7);
+    if (window.AirfareqCalendar) {
+      // 1. Citizen Dashboard Dynamic Calendar (+7 days advance by default)
+      window.citizenCalendar = new window.AirfareqCalendar({
+        inputDisplayId: 'citizen-date-display',
+        inputHiddenId: 'citizen-date',
+        toggleBtnId: 'btn-citizen-calendar-toggle',
+        dropdownId: 'citizen-calendar-dropdown',
+        defaultOffsetDays: 7
+      });
 
-    const dateStr = defaultDate.toISOString().split('T')[0];
-    const minDateStr = today.toISOString().split('T')[0];
-
-    const citizenDate = document.getElementById('citizen-date');
-    if (citizenDate) {
-      citizenDate.value = dateStr;
-      citizenDate.min = minDateStr;
-    }
-
-    const agentDate = document.getElementById('agent-date');
-    if (agentDate) {
-      agentDate.value = dateStr;
-      agentDate.min = minDateStr;
+      // 2. Travel Agent Suite Dynamic Calendar (+7 days advance by default)
+      window.agentCalendar = new window.AirfareqCalendar({
+        inputDisplayId: 'agent-date-display',
+        inputHiddenId: 'agent-date',
+        toggleBtnId: 'btn-agent-calendar-toggle',
+        dropdownId: 'agent-calendar-dropdown',
+        defaultOffsetDays: 7
+      });
     }
   },
 
+  /**
+   * Makes the ⇄ swap button work for quickly reversing Origin & Destination.
+   */
   setupCitySwapButtons() {
     const setupSwap = (swapBtnId, srcId, destId) => {
       const btn = document.getElementById(swapBtnId);
@@ -131,11 +181,21 @@ const App = {
     setupSwap('btn-agent-swap', 'agent-source', 'agent-destination');
   },
 
+  /**
+   * Formats numbers into standard Indian Rupee notation (e.g. ₹5,955).
+   * @param {number} val 
+   * @returns {string}
+   */
   formatINR(val) {
     if (val === null || val === undefined || isNaN(val)) return '₹0';
     return '₹' + Number(val).toLocaleString('en-IN', { maximumFractionDigits: 0 });
   },
 
+  /**
+   * Converts decimal hours (e.g. 2.25) into human-readable format (2h 15m).
+   * @param {number} hours 
+   * @returns {string}
+   */
   formatDuration(hours) {
     if (!hours || isNaN(hours)) return '0h 0m';
     const h = Math.floor(hours);
@@ -143,17 +203,21 @@ const App = {
     return `${h}h ${m}m`;
   },
 
+  /**
+   * Displays non-intrusive floating feedback messages in the bottom-right corner.
+   * @param {string} message - Message text to display
+   * @param {string} type - 'success', 'error', 'warning', or 'info'
+   */
   showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
     if (!container) return;
 
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    toast.innerHTML = `
-      <span>${message}</span>
-    `;
+    toast.innerHTML = `<span>${message}</span>`;
     container.appendChild(toast);
 
+    // Fade out and remove after 4 seconds
     setTimeout(() => {
       toast.style.opacity = '0';
       toast.style.transform = 'translateX(20px)';
@@ -161,6 +225,9 @@ const App = {
     }, 4000);
   },
 
+  /**
+   * Opens a modal popup window with customized title and HTML content.
+   */
   openModal(title, contentHtml) {
     const backdrop = document.getElementById('modal-backdrop');
     const titleEl = document.getElementById('modal-title');
@@ -172,6 +239,9 @@ const App = {
     }
   },
 
+  /**
+   * Closes the active modal popup.
+   */
   closeModal() {
     const backdrop = document.getElementById('modal-backdrop');
     if (backdrop) {
@@ -180,4 +250,5 @@ const App = {
   }
 };
 
+// Start the engine as soon as the HTML DOM is ready!
 document.addEventListener('DOMContentLoaded', () => App.init());
