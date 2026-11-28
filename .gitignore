@@ -1,7 +1,35 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode & cache
 __pycache__/
+*.py[cod]
+*$py.class
 *.pyc
+
+# Testing & Linting
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual Environments
 .venv/
 venv/
-.env
+env/
+ENV/
+
+# Dependencies
+node_modules/
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+
+# Jupyter Checkpoints
 .ipynb_checkpoints/
+
+# Local databases & analytics caches
 *.db
