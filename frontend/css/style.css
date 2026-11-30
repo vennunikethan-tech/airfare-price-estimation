@@ -12,14 +12,17 @@
    All color palettes, typography sizes, borders, and shadows are defined here.
    If you ever want to change a color across the entire website, change it here!
    -------------------------------------------------------------------------- */
-:root {
+:root,
+html[data-theme="dark"] {
   /* Background Palette (Midnight Navy) */
   --bg-canvas: #0a0f1d;          /* Deepest background for the entire page */
   --bg-surface: #111827;         /* Secondary surface for header and bars */
+  --bg-header: rgba(17, 24, 39, 0.92);
   --bg-card: #182238;            /* Main background for cards and panels */
   --bg-card-hover: #1e2c48;      /* Slightly lighter card on hover */
   --bg-input: #0e1526;           /* Form input fields background */
   --bg-elevated: #22324e;        /* Elevated elements (modals, dropdowns) */
+  --bg-table-head: #111a30;
 
   /* Border & Divider Colors */
   --border-subtle: rgba(255, 255, 255, 0.08); /* Faint divider lines */
@@ -33,7 +36,8 @@
   --brand-cyan: #06b6d4;         /* Secondary accent cyan */
 
   /* Text Colors */
-  --text-white: #ffffff;         /* Pure white for brand headings & prices */
+  --text-white: #ffffff;         /* Headings & primary contrast in dark mode */
+  --text-on-brand: #ffffff;      /* Always white on electric blue buttons */
   --text-primary: #f8fafc;       /* Crisp text for primary headings */
   --text-body: #cbd5e1;          /* Soft slate text for readable paragraphs */
   --text-muted: #94a3b8;         /* Subdued text for labels and captions */
@@ -59,6 +63,87 @@
 
   /* Smooth Transitions */
   --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Premium Aviation Gold Palette (Dark Theme) */
+  --gold-primary: #d4af37;        /* Classic metallic gold */
+  --gold-light: #fbbf24;          /* Warm radiant gold */
+  --gold-amber: #f59e0b;          /* Aviation amber gold */
+  --gold-border: rgba(212, 175, 55, 0.35);
+  --gold-border-bright: rgba(251, 191, 36, 0.65);
+  --gold-bg-subtle: rgba(212, 175, 55, 0.08);
+  --gold-bg-hover: rgba(212, 175, 55, 0.16);
+  --gold-glow: 0 0 20px rgba(212, 175, 55, 0.28);
+  --gold-glow-lg: 0 0 35px rgba(212, 175, 55, 0.38);
+
+  /* SVG Route Map Tokens (Dark Theme) */
+  --map-ocean-bg: #090f1d;
+  --map-landmass: #121c30;
+  --map-landmass-stroke: #1e3a5f;
+  --map-landmass-shadow: rgba(0, 0, 0, 0.5);
+  --map-grid-line: rgba(212, 175, 55, 0.08);
+  --map-city-dot: #94a3b8;
+  --map-city-ring: rgba(212, 175, 55, 0.28);
+  --map-city-text: #f8fafc;
+  --map-label-halo: #090f1d;
+  --map-route-glow: rgba(251, 191, 36, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   LIGHT THEME OVERRIDES
+   Clean White, Light Grey Surfaces, Deep Navy Typography & Electric Blue
+   -------------------------------------------------------------------------- */
+html[data-theme="light"] {
+  --bg-canvas: #f1f5f9;          /* Soft slate-white canvas */
+  --bg-surface: #ffffff;         /* Crisp white surfaces */
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-card: #ffffff;            /* Pure white cards */
+  --bg-card-hover: #f8fafc;
+  --bg-input: #f8fafc;           /* Light grey input fields */
+  --bg-elevated: #ffffff;
+  --bg-table-head: #f1f5f9;
+
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-card: #cbd5e1;
+  --border-focus: #0066ff;
+
+  --brand-electric: #0066ff;
+  --brand-sky: #0284c7;          /* Deeper sky blue for crisp contrast on white */
+  --brand-navy: #0f172a;
+  --brand-cyan: #0891b2;
+
+  --text-white: #0f172a;         /* Deep Navy for headings & prices on white */
+  --text-on-brand: #ffffff;      /* Pure white on blue buttons/badges */
+  --text-primary: #0f172a;
+  --text-body: #334155;          /* Readable dark slate */
+  --text-muted: #64748b;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+  --shadow-glow: 0 0 16px rgba(0, 102, 255, 0.18);
+
+  /* Premium Aviation Gold Palette (Light Theme) */
+  --gold-primary: #b45309;        /* Deep readable gold-amber on white */
+  --gold-light: #d97706;          /* Radiant warm gold */
+  --gold-amber: #f59e0b;          /* Aviation amber */
+  --gold-border: rgba(180, 83, 9, 0.3);
+  --gold-border-bright: rgba(217, 119, 6, 0.6);
+  --gold-bg-subtle: rgba(217, 119, 6, 0.07);
+  --gold-bg-hover: rgba(217, 119, 6, 0.14);
+  --gold-glow: 0 0 16px rgba(180, 83, 9, 0.18);
+  --gold-glow-lg: 0 0 28px rgba(180, 83, 9, 0.25);
+
+  /* SVG Route Map Tokens (Light Theme) */
+  --map-ocean-bg: #f8fafc;
+  --map-landmass: #e2e8f0;
+  --map-landmass-stroke: #94a3b8;
+  --map-landmass-shadow: rgba(15, 23, 42, 0.08);
+  --map-grid-line: rgba(180, 83, 9, 0.08);
+  --map-city-dot: #475569;
+  --map-city-ring: rgba(180, 83, 9, 0.22);
+  --map-city-text: #0f172a;
+  --map-label-halo: #f8fafc;
+  --map-route-glow: rgba(217, 119, 6, 0.35);
 }
 
 /* --------------------------------------------------------------------------
@@ -110,10 +195,11 @@ body::before {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(17, 24, 39, 0.92);
+  background: var(--bg-header);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
   padding: 0.75rem 1.5rem;
+  transition: var(--transition);
 }
 
 .header-container {
@@ -137,12 +223,12 @@ body::before {
 .brand-logo-icon {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, var(--brand-electric) 0%, var(--brand-sky) 100%);
+  background: linear-gradient(135deg, #d4af37 0%, var(--brand-electric) 100%);
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-glow);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
   color: #fff;
 }
 
@@ -156,7 +242,7 @@ body::before {
   font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: #ffffff;
+  color: var(--text-white);
   line-height: 1.1;
 }
 
@@ -173,7 +259,7 @@ body::before {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(14, 21, 38, 0.7);
+  background: var(--bg-input);
   padding: 0.3rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
@@ -204,7 +290,8 @@ body::before {
 .nav-tab-btn.active {
   color: var(--text-white);
   background: var(--brand-electric);
-  box-shadow: 0 2px 8px rgba(0, 102, 255, 0.4);
+  border: 1px solid var(--gold-border);
+  box-shadow: 0 2px 8px rgba(0, 102, 255, 0.4), 0 0 10px rgba(212, 175, 55, 0.2);
 }
 
 .nav-tab-btn svg {
@@ -339,6 +426,69 @@ body::before {
   margin-bottom: 1.75rem;
 }
 
+.view-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+/* Subtle Golden AIRFAREQ Watermark Stamp Across All Dashboards */
+.airfareq-watermark {
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.watermark-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.95rem;
+  background: var(--gold-bg-subtle);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2), inset 0 0 12px rgba(212, 175, 55, 0.08);
+  backdrop-filter: blur(8px);
+  transition: var(--transition);
+}
+
+.watermark-badge:hover {
+  border-color: var(--gold-border-bright);
+  box-shadow: var(--gold-glow);
+  transform: translateY(-1px);
+}
+
+.watermark-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--gold-primary);
+  filter: drop-shadow(0 0 4px rgba(212, 175, 55, 0.4));
+}
+
+.watermark-labels {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.watermark-brand {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--gold-primary);
+  text-transform: uppercase;
+}
+
+.watermark-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
 .view-header h2 {
   font-size: 1.65rem;
   font-weight: 800;
@@ -470,8 +620,8 @@ select.form-control {
 }
 
 select.form-control option {
-  background-color: #111827;
-  color: #ffffff;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 /* Swap Airport Button */
@@ -496,30 +646,38 @@ select.form-control option {
   transform: rotate(180deg);
 }
 
-/* Primary Button */
+/* Primary Button with Subtle Golden Accent */
 .btn-primary {
   height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, var(--brand-electric) 0%, #0052cc 100%);
+  background: linear-gradient(135deg, var(--brand-electric) 0%, #0044cc 100%);
   color: #ffffff;
-  border: none;
+  border: 1px solid var(--gold-border);
   border-radius: var(--radius-md);
   padding: 0 1.35rem;
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
   transition: var(--transition);
-  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 102, 255, 0.3), 0 0 10px rgba(212, 175, 55, 0.15);
   white-space: nowrap;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #1a75ff 0%, #005ce6 100%);
-  box-shadow: 0 6px 16px rgba(0, 102, 255, 0.5);
+  background: linear-gradient(135deg, #005ce6 0%, #003db3 100%);
+  border-color: var(--gold-border-bright);
+  box-shadow: 0 6px 18px rgba(0, 102, 255, 0.45), var(--gold-glow);
   transform: translateY(-1px);
+}
+
+.compact-search-card {
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  border-top: 2px solid var(--gold-border);
+  box-shadow: var(--shadow-sm), 0 0 15px rgba(212, 175, 55, 0.05);
 }
 
 .btn-primary:disabled {
@@ -788,7 +946,7 @@ select.form-control option {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.85rem;
-  background: rgba(14, 21, 38, 0.9);
+  background: var(--bg-surface);
   border: 1px solid var(--border-card);
   padding: 0.65rem 1.15rem;
   border-radius: var(--radius-md);
@@ -826,7 +984,7 @@ select.form-control option {
 .cheapest-airline-title {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-white);
 }
 
 .cheapest-price-box {
@@ -1032,7 +1190,7 @@ select.form-control option {
 .kpi-value {
   font-size: 1.65rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-white);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
@@ -1057,7 +1215,7 @@ select.form-control option {
 }
 
 .data-table th {
-  background: #111a30;
+  background: var(--bg-table-head);
   color: var(--text-muted);
   font-weight: 700;
   text-transform: uppercase;
@@ -1295,5 +1453,741 @@ select.form-control option {
 
   .modal-box {
     padding: 1.25rem;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   SECTION 12: THEME TOGGLE BUTTON
+   -------------------------------------------------------------------------- */
+.theme-toggle-btn {
+  width: 38px;
+  height: 38px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-pill);
+  color: var(--brand-sky);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.theme-toggle-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--brand-electric);
+  transform: scale(1.05);
+}
+
+.theme-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   SECTION 13: AUTHENTIC AIRLINE LOGO BRANDING
+   -------------------------------------------------------------------------- */
+.airline-logo-box {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff; /* Crisp white pill so dark airline marks remain legible in Dark Mode */
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  height: 36px;
+}
+
+.airline-logo-img {
+  height: 24px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+  display: block;
+}
+
+.airline-logo-box.compact {
+  height: 28px;
+  padding: 0.2rem 0.45rem;
+}
+
+.airline-logo-box.compact .airline-logo-img {
+  height: 18px;
+  max-width: 90px;
+}
+
+.airline-fallback-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   SECTION 14: PURE SVG DOMESTIC FLIGHT ROUTE VISUALIZER
+   100% Offline, Zero External APIs, Zero Tile Requests
+   -------------------------------------------------------------------------- */
+.route-map-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-top: 2px solid var(--gold-border-bright);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 0;
+  box-shadow: var(--shadow-sm), 0 0 15px rgba(212, 175, 55, 0.08);
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.route-map-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.map-route-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  background: var(--gold-bg-subtle);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-pill);
+  color: var(--gold-light);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+html[data-theme="light"] .map-route-pill {
+  color: var(--gold-primary);
+  background: rgba(180, 83, 9, 0.08);
+  border-color: rgba(180, 83, 9, 0.25);
+}
+
+#india-route-map {
+  width: 100%;
+  flex: 1;
+  min-height: 400px;
+  max-height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-card);
+  background: var(--map-ocean-bg);
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.india-svg-map {
+  width: 100%;
+  height: 100%;
+  max-width: 520px;
+  max-height: 440px;
+  user-select: none;
+}
+
+/* Navigational Grid Lines */
+.map-grid-line {
+  stroke: var(--map-grid-line);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+/* India Landmass Silhouette */
+.india-landmass-path {
+  fill: var(--map-landmass);
+  stroke: var(--map-landmass-stroke);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 4px 12px var(--map-landmass-shadow));
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+/* Flight Route Curve */
+.svg-flight-route-path {
+  fill: none;
+  stroke: url(#svg-route-gradient);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 6 4;
+  animation: flightRouteFlow 25s linear infinite;
+  filter: drop-shadow(0 0 8px var(--map-route-glow));
+}
+
+@keyframes flightRouteFlow {
+  from {
+    stroke-dashoffset: 200;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Commercial Airliner Marker */
+.svg-plane-symbol {
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 6px rgba(212, 175, 55, 0.6));
+  pointer-events: none;
+}
+
+.svg-plane-body {
+  fill: #ffffff;
+  stroke: #d4af37;
+  stroke-width: 1.2;
+}
+
+.svg-plane-core {
+  fill: #fbbf24;
+}
+
+/* City Hub Markers */
+.svg-city-marker {
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.city-beacon-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 1.5;
+  transition: all 0.3s ease;
+}
+
+.city-outer-ring {
+  fill: var(--map-city-ring);
+  stroke: var(--gold-primary);
+  stroke-width: 1.5;
+  transition: all 0.3s ease;
+}
+
+.city-core-dot {
+  fill: #fbbf24;
+  transition: all 0.3s ease;
+}
+
+.city-svg-label {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--map-city-text);
+  paint-order: stroke fill;
+  stroke: var(--map-label-halo);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  transition: fill 0.3s ease;
+}
+
+.city-label-code {
+  font-size: 9.5px;
+  font-weight: 800;
+  opacity: 0.9;
+  fill: var(--gold-light);
+}
+
+html[data-theme="light"] .city-label-code {
+  fill: var(--gold-primary);
+}
+
+/* City State: Idle (When other cities are selected) */
+.svg-city-marker.is-idle {
+  opacity: 0.38;
+}
+
+/* City State: Source (Origin - Emerald & Gold) */
+.svg-city-marker.is-source {
+  opacity: 1;
+}
+
+.svg-city-marker.is-source .city-outer-ring {
+  fill: rgba(16, 185, 129, 0.3);
+  stroke: #10b981;
+  stroke-width: 2.2;
+  r: 9;
+}
+
+.svg-city-marker.is-source .city-core-dot {
+  fill: #10b981;
+  r: 4.8;
+}
+
+.svg-city-marker.is-source .city-beacon-ring {
+  stroke: #10b981;
+  animation: markerBeaconPulse 2.2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+.svg-city-marker.is-source .city-svg-label {
+  fill: #10b981;
+}
+
+/* City State: Destination (Arrival - Radiant Gold & Amber) */
+.svg-city-marker.is-destination {
+  opacity: 1;
+}
+
+.svg-city-marker.is-destination .city-outer-ring {
+  fill: rgba(212, 175, 55, 0.35);
+  stroke: #d4af37;
+  stroke-width: 2.2;
+  r: 9;
+}
+
+.svg-city-marker.is-destination .city-core-dot {
+  fill: #fbbf24;
+  r: 4.8;
+}
+
+.svg-city-marker.is-destination .city-beacon-ring {
+  stroke: #fbbf24;
+  animation: markerBeaconPulse 2.2s cubic-bezier(0, 0.2, 0.8, 1) infinite 0.6s;
+}
+
+.svg-city-marker.is-destination .city-svg-label {
+  fill: #fbbf24;
+}
+
+html[data-theme="light"] .svg-city-marker.is-destination .city-svg-label {
+  fill: #b45309;
+}
+
+@keyframes markerBeaconPulse {
+  0% {
+    r: 6;
+    opacity: 0.95;
+  }
+  100% {
+    r: 24;
+    opacity: 0;
+  }
+}
+
+.map-disclaimer-note {
+  margin-top: 0.75rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* --------------------------------------------------------------------------
+   SECTION 15: TWO-COLUMN MAIN SECTION — MAP LEFT, BEST PREDICTION RIGHT
+   -------------------------------------------------------------------------- */
+.citizen-main-split-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.5rem;
+  align-items: stretch; /* Vertically matching height */
+  margin-bottom: 1.75rem;
+}
+
+.citizen-map-column,
+.citizen-best-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* Prevents grid cell overflow */
+  height: 100%;
+}
+
+.best-prediction-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Premium Golden Best Prediction Card */
+.best-prediction-card {
+  height: 100%;
+  background: var(--bg-card);
+  border: 1.5px solid var(--gold-border-bright);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md), var(--gold-glow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.best-prediction-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #d4af37, #fbbf24, #f59e0b, #d4af37);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+}
+
+.best-prediction-badge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.gold-best-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--gold-bg-subtle);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-pill);
+  color: var(--gold-light);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[data-theme="light"] .gold-best-badge {
+  color: var(--gold-primary);
+  background: rgba(180, 83, 9, 0.08);
+  border-color: rgba(180, 83, 9, 0.25);
+}
+
+.gold-star-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--gold-amber);
+  filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.6));
+}
+
+.best-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.6rem;
+}
+
+.best-airline-identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.best-logo-wrap {
+  flex-shrink: 0;
+}
+
+.best-carrier-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-white);
+  line-height: 1.2;
+}
+
+.best-flight-num {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+
+.best-fare-display-box {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  text-align: center;
+  position: relative;
+}
+
+html[data-theme="light"] .best-fare-display-box {
+  background: rgba(248, 250, 252, 0.85);
+  border-color: var(--border-card);
+}
+
+.best-fare-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--gold-primary);
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.best-fare-amount {
+  font-size: 2.35rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #10b981;
+  text-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
+  line-height: 1.1;
+}
+
+html[data-theme="light"] .best-fare-amount {
+  color: #059669;
+}
+
+.best-fare-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+.best-flight-specs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.spec-cell {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.spec-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.spec-val {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.btn-best-itinerary {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--gold-bg-subtle);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  color: var(--gold-light);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+html[data-theme="light"] .btn-best-itinerary {
+  color: var(--gold-primary);
+}
+
+.btn-best-itinerary:hover {
+  background: var(--gold-bg-hover);
+  border-color: var(--gold-border-bright);
+  box-shadow: var(--gold-glow);
+  transform: translateY(-1px);
+}
+
+/* Best Prediction Initial Ready State */
+.best-prediction-initial-card {
+  text-align: center;
+  border-style: dashed;
+  justify-content: space-between;
+}
+
+.best-initial-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 0;
+  flex: 1;
+}
+
+.best-initial-radar-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--gold-bg-subtle);
+  border: 1.5px solid var(--gold-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-light);
+  margin-bottom: 1rem;
+  box-shadow: var(--gold-glow);
+  animation: radarFloat 3s ease-in-out infinite;
+}
+
+html[data-theme="light"] .best-initial-radar-icon {
+  color: var(--gold-primary);
+}
+
+@keyframes radarFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.best-initial-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-white);
+  margin-bottom: 0.45rem;
+}
+
+.best-initial-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  max-width: 380px;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+}
+
+.best-initial-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.initial-chip {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  color: var(--text-body);
+}
+
+/* ============================================================================
+   Authentic Airline Flight Background Watermarks
+   ============================================================================ */
+.airline-flight-watermark {
+  position: absolute;
+  right: -20px;
+  bottom: -15px;
+  width: 200px;
+  height: 110px;
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: contain;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+html[data-theme="light"] .airline-flight-watermark {
+  opacity: 0.09;
+  filter: contrast(120%);
+}
+
+/* Sizing for Best Prediction Highlight Card */
+.best-card-watermark {
+  width: 270px;
+  height: 140px;
+  right: -15px;
+  bottom: -10px;
+  opacity: 0.10;
+}
+
+html[data-theme="light"] .best-card-watermark {
+  opacity: 0.11;
+}
+
+/* Sizing for remaining Operating Airline Cards */
+.card-watermark {
+  width: 175px;
+  height: 90px;
+  right: -15px;
+  bottom: -10px;
+  opacity: 0.07;
+}
+
+html[data-theme="light"] .card-watermark {
+  opacity: 0.08;
+}
+
+/* Hover micro-interaction */
+.airline-card:hover .card-watermark,
+.best-prediction-card:hover .best-card-watermark {
+  opacity: 0.15;
+  transform: scale(1.04);
+}
+
+html[data-theme="light"] .airline-card:hover .card-watermark,
+html[data-theme="light"] .best-prediction-card:hover .best-card-watermark {
+  opacity: 0.16;
+}
+
+/* Default commercial flight watermark for initial ready state */
+.airline-flight-watermark.default-flight-watermark {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  color: var(--gold-light);
+  opacity: 0.06;
+  right: 15px;
+  bottom: 15px;
+  width: 140px;
+  height: 140px;
+}
+
+.airline-flight-watermark.default-flight-watermark svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Text fallback watermark */
+.airline-flight-watermark.text-watermark {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  font-size: 5rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text-white);
+  opacity: 0.06;
+  padding-right: 15px;
+  padding-bottom: 5px;
+}
+
+/* Ensure card foreground content sits cleanly above the background watermark */
+.best-prediction-card > *:not(.airline-flight-watermark),
+.airline-card > *:not(.airline-flight-watermark) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 992px) {
+  .citizen-main-split-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  #india-route-map {
+    min-height: 340px;
   }
 }

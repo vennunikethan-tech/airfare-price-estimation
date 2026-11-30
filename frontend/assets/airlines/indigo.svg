@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60">
+  <defs>
+    <linearGradient id="indigoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#002060"/>
+      <stop offset="100%" stop-color="#001240"/>
+    </linearGradient>
+  </defs>
+  <!-- Dotted Airplane Chevron Emblem -->
+  <g transform="translate(10, 10)">
+    <!-- Grid of dots forming the chevron aircraft -->
+    <circle cx="5" cy="20" r="3" fill="#0066FF"/>
+    <circle cx="15" cy="14" r="3" fill="#0066FF"/>
+    <circle cx="25" cy="8" r="3.2" fill="#0066FF"/>
+    <circle cx="35" cy="2" r="3.5" fill="#0040C0"/>
+    <circle cx="25" cy="20" r="3" fill="#0066FF"/>
+    <circle cx="35" cy="14" r="3.2" fill="#0040C0"/>
+    <circle cx="45" cy="8" r="3.5" fill="#002080"/>
+    <circle cx="15" cy="26" r="3" fill="#0066FF"/>
+    <circle cx="25" cy="32" r="3" fill="#0066FF"/>
+    <circle cx="35" cy="38" r="3.5" fill="#0040C0"/>
+    <circle cx="35" cy="26" r="3.2" fill="#0040C0"/>
+    <circle cx="45" cy="32" r="3.5" fill="#002080"/>
+    <circle cx="45" cy="20" r="3.5" fill="#002080"/>
+    <circle cx="55" cy="14" r="3.8" fill="#001860"/>
+    <circle cx="55" cy="26" r="3.8" fill="#001860"/>
+    <circle cx="65" cy="20" r="4.2" fill="#001050"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="88" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="900" fill="#002060" letter-spacing="-0.5">Indi<tspan fill="#0066FF">Go</tspan></text>
+</svg>

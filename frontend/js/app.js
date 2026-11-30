@@ -27,10 +27,20 @@ const App = {
    * Called once when the web page finishes loading in the browser.
    */
   init() {
+    this.setupTheme();
     this.setupNavigation();
     this.setupDatePickers();
     this.setupCitySwapButtons();
     
+    // Initialize the interactive India Route Map on Citizen Dashboard
+    if (window.FlightRouteMap) {
+      const initialTheme = this.getCurrentTheme();
+      window.FlightRouteMap.init('india-route-map', initialTheme);
+      const src = document.getElementById('citizen-source')?.value || 'Delhi';
+      const dst = document.getElementById('citizen-destination')?.value || 'Mumbai';
+      window.FlightRouteMap.updateRoute(src, dst);
+    }
+
     // Set default dashboard to Citizen on initial visit
     this.switchDashboard('citizen');
 
@@ -43,6 +53,79 @@ const App = {
     });
 
     console.log("✈ AIRFAREQ Core Application Engine successfully initialized.");
+  },
+
+  /**
+   * Determines active theme from localStorage or system preference and sets up toggle button.
+   */
+  setupTheme() {
+    let savedTheme = localStorage.getItem('airfareq_theme');
+    if (!savedTheme) {
+      // Respect user's OS preference if no manual theme has been saved yet
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      savedTheme = prefersLight ? 'light' : 'dark';
+    }
+
+    this.applyTheme(savedTheme);
+
+    const toggleBtn = document.getElementById('btn-theme-toggle');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const current = this.getCurrentTheme();
+        const nextTheme = current === 'dark' ? 'light' : 'dark';
+        this.applyTheme(nextTheme);
+
+        // Subtle Anime.js pulse on theme switch
+        if (window.anime) {
+          window.anime({
+            targets: toggleBtn,
+            rotate: '+=180',
+            duration: 350,
+            easing: 'easeOutQuad'
+          });
+        }
+      });
+    }
+  },
+
+  /**
+   * Applies the selected theme ('light' or 'dark') across HTML, Map, and Charts.
+   * @param {string} theme - 'light' or 'dark'
+   */
+  applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('airfareq_theme', theme);
+
+    // Update Sun / Moon icons
+    const sunIcon = document.getElementById('theme-icon-sun');
+    const moonIcon = document.getElementById('theme-icon-moon');
+    if (sunIcon && moonIcon) {
+      if (theme === 'dark') {
+        sunIcon.style.display = 'block'; // Show sun to switch to light
+        moonIcon.style.display = 'none';
+      } else {
+        sunIcon.style.display = 'none';
+        moonIcon.style.display = 'block'; // Show moon to switch to dark
+      }
+    }
+
+    // Update SVG India Route Map theme smoothly
+    if (window.FlightRouteMap) {
+      window.FlightRouteMap.setTheme(theme);
+    }
+
+    // Update Chart.js global defaults for crisp text contrast in both themes
+    if (window.Chart) {
+      window.Chart.defaults.color = theme === 'light' ? '#334155' : '#94a3b8';
+      window.Chart.defaults.borderColor = theme === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.06)';
+    }
+  },
+
+  /**
+   * Returns current active theme ('dark' or 'light').
+   */
+  getCurrentTheme() {
+    return document.documentElement.getAttribute('data-theme') || 'dark';
   },
 
   /**
@@ -164,7 +247,7 @@ const App = {
    * Makes the ⇄ swap button work for quickly reversing Origin & Destination.
    */
   setupCitySwapButtons() {
-    const setupSwap = (swapBtnId, srcId, destId) => {
+    const setupSwap = (swapBtnId, srcId, destId, isCitizen = false) => {
       const btn = document.getElementById(swapBtnId);
       const src = document.getElementById(srcId);
       const dest = document.getElementById(destId);
@@ -173,12 +256,16 @@ const App = {
           const temp = src.value;
           src.value = dest.value;
           dest.value = temp;
+          // If citizen swap, update the interactive India flight route map immediately!
+          if (isCitizen && window.FlightRouteMap) {
+            window.FlightRouteMap.updateRoute(src.value, dest.value);
+          }
         });
       }
     };
 
-    setupSwap('btn-citizen-swap', 'citizen-source', 'citizen-destination');
-    setupSwap('btn-agent-swap', 'agent-source', 'agent-destination');
+    setupSwap('btn-citizen-swap', 'citizen-source', 'citizen-destination', true);
+    setupSwap('btn-agent-swap', 'agent-source', 'agent-destination', false);
   },
 
   /**

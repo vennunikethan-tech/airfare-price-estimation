@@ -236,7 +236,7 @@ const AgentDashboard = {
     const minFare = Math.min(...fares);
     const maxFare = Math.max(...fares);
     const spread = maxFare - minFare;
-    
+
     // Calculate Average Market Fare across all operating carriers
     const avgFare = Math.round(fares.reduce((acc, curr) => acc + curr, 0) / fares.length);
 
@@ -276,15 +276,21 @@ const AgentDashboard = {
     if (tbody) {
       tbody.innerHTML = data.all_flights.map(f => {
         const isMin = (f.predicted_fare === minFare);
+        const logoHtml = window.AirlineLogos ? window.AirlineLogos.renderLogoHtml(f.airline, 'compact') : '';
         return `
-          <tr style="${isMin ? 'background: rgba(16, 185, 129, 0.08);' : ''}">
-            <td><strong>${f.airline.replace('_', ' ')}</strong></td>
+          <tr style="${isMin ? 'background: var(--gold-bg-subtle); border-left: 3px solid var(--gold-primary);' : ''}">
+            <td>
+              <div style="display: flex; align-items: center; gap: 0.65rem;">
+                ${logoHtml}
+                <strong>${f.airline.replace('_', ' ')}</strong>
+              </div>
+            </td>
             <td><code>${f.flight}</code></td>
             <td><span class="badge ${f.stops === 'zero' ? 'badge-zero-stop' : 'badge-stop'}">${f.stops}</span></td>
             <td>${f.duration_formatted}</td>
             <td>${f.departure_time.replace('_', ' ')} → ${f.arrival_time.replace('_', ' ')}</td>
-            <td><strong style="color: ${isMin ? '#34d399' : 'var(--brand-sky)'}; font-variant-numeric: tabular-nums;">${App.formatINR(f.predicted_fare)}</strong></td>
-            <td>${isMin ? '<span class="badge badge-zero-stop">Lowest Fare</span>' : `+ ${App.formatINR(f.predicted_fare - minFare)}`}</td>
+            <td><strong style="color: ${isMin ? 'var(--gold-light)' : 'var(--brand-sky)'}; font-variant-numeric: tabular-nums;">${App.formatINR(f.predicted_fare)}</strong></td>
+            <td>${isMin ? '<span class="gold-best-badge" style="font-size: 0.68rem; padding: 2px 7px;">★ Lowest Fare</span>' : `+ ${App.formatINR(f.predicted_fare - minFare)}`}</td>
           </tr>
         `;
       }).join('');
@@ -310,7 +316,9 @@ const AgentDashboard = {
 
     const labels = airlines.map(a => a.display_name);
     const dataVals = airlines.map(a => a.min_fare);
-    const bgColors = airlines.map(a => a.min_fare === minFare ? '#10b981' : '#0066ff');
+    // Highlight lowest in radiant gold, others in aviation sky blue
+    const bgColors = airlines.map(a => a.min_fare === minFare ? '#fbbf24' : '#0284c7');
+    const borderColors = airlines.map(a => a.min_fare === minFare ? '#d4af37' : '#0369a1');
 
     this.chartInstance = new Chart(ctx, {
       type: 'bar',
@@ -320,6 +328,8 @@ const AgentDashboard = {
           label: 'Estimated Base Fare (INR ₹)',
           data: dataVals,
           backgroundColor: bgColors,
+          borderColor: borderColors,
+          borderWidth: 1.5,
           borderRadius: 6
         }]
       },

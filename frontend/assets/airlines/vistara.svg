@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60">
+  <!-- Vistara 8-Point Geometric Star Mandala -->
+  <g transform="translate(24, 30)">
+    <polygon points="0,-18 5,-5 18,0 5,5 0,18 -5,5 -18,0 -5,-5" fill="#C5A059"/>
+    <polygon points="0,-12 3,-3 12,0 3,3 0,12 -3,3 -12,0 -3,-3" fill="#582C4D"/>
+    <circle cx="0" cy="0" r="2.5" fill="#C5A059"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="56" y="38" font-family="'Cinzel', 'Trajan Pro', 'Georgia', serif" font-size="26" font-weight="700" fill="#582C4D" letter-spacing="3">VISTARA</text>
+</svg>

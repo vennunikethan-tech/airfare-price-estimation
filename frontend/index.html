@@ -11,7 +11,8 @@
   <!-- Aviation Wing Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230066ff'><path d='M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z'/></svg>">
   
-  <!-- Chart.js and jsPDF for Analytics & Export (Loaded from reliable CDN) -->
+  <!-- Chart.js, jsPDF & Anime.js (Loaded from reliable CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -58,12 +59,26 @@
         </button>
       </nav>
 
-      <!-- Right Side: Status Badge & Mobile Dropdown Switcher -->
+      <!-- Right Side: Status Badge, Theme Toggle & Mobile Dropdown Switcher -->
       <div class="header-right">
         <div class="active-dashboard-pill">
           <span class="status-dot"></span>
           <span id="active-dashboard-name">Citizen Portal</span>
         </div>
+
+        <!-- Light / Dark Theme Toggle Button -->
+        <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" title="Switch Light / Dark Theme" aria-label="Toggle Theme">
+          <svg id="theme-icon-sun" style="display: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
 
         <div class="dashboard-dropdown">
           <button class="btn-switch-dashboard" id="btn-switch-dashboard">
@@ -106,10 +121,25 @@
          ================================================================== -->
     <section id="view-citizen" class="dashboard-view active">
       
-      <!-- Welcome Hero Section -->
+      <!-- Welcome Hero Section with AIRFAREQ Watermark -->
       <div class="view-header">
-        <h2>✈ Domestic Airfare Price Intelligence</h2>
-        <p>Instant empirical flight fare estimations powered by Machine Learning trained on 300,000+ commercial flights across Indian metro sectors.</p>
+        <div class="view-header-row">
+          <div>
+            <h2>✈ Domestic Airfare Price Intelligence</h2>
+            <p>Instant empirical flight fare estimations powered by Machine Learning trained on 300,000+ commercial flights across Indian metro sectors.</p>
+          </div>
+          <div class="airfareq-watermark" aria-hidden="true">
+            <div class="watermark-badge">
+              <svg class="watermark-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+              </svg>
+              <div class="watermark-labels">
+                <span class="watermark-brand">AIRFAREQ</span>
+                <span class="watermark-tag">AV-INTEL PLATFORM</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="view-meta-strip">
           <span class="meta-pill">🧠 Model: <strong>RandomForestRegressor (R² = 98.56%)</strong></span>
           <span class="meta-pill">💾 Database: <strong>PostgreSQL (airfareq_db)</strong></span>
@@ -117,8 +147,8 @@
         </div>
       </div>
 
-      <!-- Core 4-Input Search Card -->
-      <div class="card">
+      <!-- Compact 4-Input Search Card -->
+      <div class="card compact-search-card">
         <form id="citizen-search-form">
           <div class="form-grid">
             
@@ -207,14 +237,42 @@
         </form>
       </div>
 
-      <!-- Search Results Area -->
+      <!-- MAIN SECTION: Map on Left, Best Prediction on Right -->
+      <div class="citizen-main-split-layout">
+        
+        <!-- LEFT COLUMN: India Map -->
+        <div class="citizen-map-column">
+          <div class="route-map-card" id="citizen-route-map-section">
+            <div class="route-map-header">
+              <div>
+                <div class="card-title">Domestic Flight Route Visualizer</div>
+                <div class="card-subtitle">Accurate SVG India sector map connecting the 6 commercial aviation hubs</div>
+              </div>
+              <div class="map-route-pill">
+                <span>✈</span>
+                <span id="map-route-status">Sector: <strong>Delhi (DEL)</strong> ➔ <strong>Mumbai (BOM)</strong></span>
+              </div>
+            </div>
+            <div id="india-route-map"></div>
+            <div class="map-disclaimer-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>100% offline SVG sector map with animated continuous flight trajectory between selected hubs.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Best Prediction Card -->
+        <div class="citizen-best-column">
+          <div class="best-prediction-container" id="citizen-cheapest-banner"></div>
+        </div>
+
+      </div>
+
+      <!-- OTHER AIRLINE PREDICTIONS SECTION (Below Map & Best Prediction) -->
       <div id="citizen-results" style="display: none;">
         
         <!-- Search Metadata Bar -->
         <div id="citizen-search-meta" style="margin-bottom: 1.25rem;"></div>
-
-        <!-- Recommended Lowest Airfare Highlight Card -->
-        <div id="citizen-cheapest-banner"></div>
 
         <!-- Airline Comparison Chart Card -->
         <div class="citizen-chart-card" id="citizen-chart-card">
@@ -229,7 +287,13 @@
           </div>
         </div>
 
-        <!-- Airline Prediction Result Cards Grid -->
+        <!-- Remaining Operating Airline Prediction Cards Grid -->
+        <div class="section-title-wrap" style="margin: 1.75rem 0 1rem;">
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+            <span>✈</span> Carrier Fare Analysis & Scheduling Breakdown
+          </h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Empirical machine learning predictions for all operating airlines on this sector</p>
+        </div>
         <div class="results-grid" id="citizen-cards-grid"></div>
 
         <!-- ML Transparency Notice -->
@@ -244,10 +308,25 @@
          ================================================================== -->
     <section id="view-agent" class="dashboard-view">
       
-      <!-- Welcome Hero Section -->
+      <!-- Welcome Hero Section with AIRFAREQ Watermark -->
       <div class="view-header">
-        <h2>💼 Travel Agent B2B Fare Comparison Suite</h2>
-        <p>Comprehensive carrier rate parity, duration-to-fare arbitrage analysis, and downloadable PDF client quotations.</p>
+        <div class="view-header-row">
+          <div>
+            <h2>💼 Travel Agent B2B Fare Comparison Suite</h2>
+            <p>Comprehensive carrier rate parity, duration-to-fare arbitrage analysis, and downloadable PDF client quotations.</p>
+          </div>
+          <div class="airfareq-watermark" aria-hidden="true">
+            <div class="watermark-badge">
+              <svg class="watermark-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+              </svg>
+              <div class="watermark-labels">
+                <span class="watermark-brand">AIRFAREQ</span>
+                <span class="watermark-tag">AV-INTEL PLATFORM</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="view-meta-strip">
           <span class="meta-pill">📊 PDF Engine: <strong>jsPDF + AutoTable</strong></span>
           <span class="meta-pill">💾 Query Storage: <strong>PostgreSQL Transactions</strong></span>
@@ -438,10 +517,25 @@
          ================================================================== -->
     <section id="view-analyst" class="dashboard-view">
       
-      <!-- Welcome Hero Section -->
+      <!-- Welcome Hero Section with AIRFAREQ Watermark -->
       <div class="view-header">
-        <h2>📈 Airline Analyst Market Intelligence</h2>
-        <p>Empirical aviation market analytics, route yield analysis, cabin class distribution, and diurnal pricing patterns computed directly from 300,153 historical records.</p>
+        <div class="view-header-row">
+          <div>
+            <h2>📈 Airline Analyst Market Intelligence</h2>
+            <p>Empirical aviation market analytics, route yield analysis, cabin class distribution, and diurnal pricing patterns computed directly from 300,153 historical records.</p>
+          </div>
+          <div class="airfareq-watermark" aria-hidden="true">
+            <div class="watermark-badge">
+              <svg class="watermark-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+              </svg>
+              <div class="watermark-labels">
+                <span class="watermark-brand">AIRFAREQ</span>
+                <span class="watermark-tag">AV-INTEL PLATFORM</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="view-meta-strip">
           <span class="meta-pill">📁 Data Source: <strong>Cleaned_Airfare_Dataset_With_Dates.csv</strong></span>
           <span class="meta-pill">⚡ Engine: <strong>FastAPI + Indexed SQLite (airfareq.db)</strong></span>
@@ -635,10 +729,25 @@
          ================================================================== -->
     <section id="view-admin" class="dashboard-view">
       
-      <!-- Welcome Hero Section -->
+      <!-- Welcome Hero Section with AIRFAREQ Watermark -->
       <div class="view-header">
-        <h2>⚙ Administrator & Machine Learning Operations</h2>
-        <p>Telemetry inspection, 10-feature model inference runner, dataset governance, schema validation, and PostgreSQL audit trail.</p>
+        <div class="view-header-row">
+          <div>
+            <h2>⚙ Administrator & Machine Learning Operations</h2>
+            <p>Telemetry inspection, 10-feature model inference runner, dataset governance, schema validation, and PostgreSQL audit trail.</p>
+          </div>
+          <div class="airfareq-watermark" aria-hidden="true">
+            <div class="watermark-badge">
+              <svg class="watermark-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+              </svg>
+              <div class="watermark-labels">
+                <span class="watermark-brand">AIRFAREQ</span>
+                <span class="watermark-tag">AV-INTEL PLATFORM</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="view-meta-strip">
           <span class="meta-pill">🛰 Server: <strong>FastAPI (Uvicorn 1 Worker)</strong></span>
           <span class="meta-pill">💾 Database: <strong>airfareq_db (PostgreSQL + Psycopg 3)</strong></span>
@@ -966,6 +1075,8 @@
        MODULAR CONTROLLER SCRIPTS
        Organized by dashboard for student readability and clean architecture
        ==================================================================== -->
+  <script src="/static/js/airline-logos.js"></script>
+  <script src="/static/js/route-map.js"></script>
   <script src="/static/js/calendar.js"></script>
   <script src="/static/js/app.js"></script>
   <script src="/static/js/citizen.js"></script>
