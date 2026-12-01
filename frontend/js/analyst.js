@@ -77,7 +77,7 @@ const AnalystDashboard = {
     }
 
     try {
-      const resp = await fetch(`/api/analytics/overview?${params.toString()}`);
+      const resp = await fetch(`https://airfare-price-estimation.onrender.com/api/analytics/overview?${params.toString()}`);
       if (!resp.ok) throw new Error("Could not retrieve market analytics.");
 
       const data = await resp.json();
