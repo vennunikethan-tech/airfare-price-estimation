@@ -90,7 +90,7 @@ const CitizenDashboard = {
 
     try {
       // Send 4 user inputs to FastAPI backend
-      const resp = await fetch('/api/citizen/predict', {
+      const resp = await fetch('https://airfare-price-estimation.onrender.com/api/citizen/predict', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
