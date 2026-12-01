@@ -82,7 +82,7 @@ const AdminDashboard = {
   async loadTelemetry() {
     try {
       // 1. Fetch system metrics from FastAPI
-      const resp = await fetch('/api/admin/metrics');
+      const resp = await fetch('https://airfare-price-estimation.onrender.com/api/admin/metrics');
       if (resp.ok) {
         const data = await resp.json();
 
